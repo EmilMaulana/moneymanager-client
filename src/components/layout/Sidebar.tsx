@@ -10,7 +10,8 @@ import {
   LogOut, 
   Wallet,
   ChevronRight,
-  User as UserIcon
+  User as UserIcon,
+  CreditCard
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,11 @@ const menuItems = [
     title: 'Transactions',
     href: '/transactions',
     icon: Receipt,
+  },
+  {
+    title: 'Accounts',
+    href: '/accounts',
+    icon: CreditCard,
   },
   {
     title: 'Categories',

@@ -1,7 +1,10 @@
 'use client';
 
-import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import * as VisuallyHidden from '@radix-ui/react-visually-hidden';
+import { useState } from 'react';
+import { Sidebar } from './Sidebar';
+import { Menu } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -12,7 +15,7 @@ export function DashboardLayout({ children, pageTitle }: DashboardLayoutProps) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-gray-50/50">
+    <div className="flex min-h-screen bg-gray-50/50 uppercase-none">
       {/* Desktop Sidebar */}
       <div className="hidden md:block">
         <Sidebar />
@@ -22,12 +25,10 @@ export function DashboardLayout({ children, pageTitle }: DashboardLayoutProps) {
       <div className="md:hidden">
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent side="left" className="p-0 w-64 border-none">
-            <VisuallyHidden.Root>
-              <SheetHeader>
-                <SheetTitle>Navigation Menu</SheetTitle>
-                <SheetDescription>Access your dashboard modules here.</SheetDescription>
-              </SheetHeader>
-            </VisuallyHidden.Root>
+            <SheetHeader className="sr-only">
+              <SheetTitle>Navigation Menu</SheetTitle>
+              <SheetDescription>Access your dashboard modules here.</SheetDescription>
+            </SheetHeader>
             <Sidebar />
           </SheetContent>
         </Sheet>
@@ -44,6 +45,7 @@ export function DashboardLayout({ children, pageTitle }: DashboardLayoutProps) {
               onClick={() => setOpen(true)}
             >
               <Menu className="h-5 w-5" />
+              <span className="sr-only">Toggle Menu</span>
             </Button>
             <h1 className="text-lg font-bold tracking-tight">MoneyManager</h1>
           </div>
@@ -52,7 +54,7 @@ export function DashboardLayout({ children, pageTitle }: DashboardLayoutProps) {
           </div>
         </header>
 
-        <main className="flex-1 p-6 md:p-8 lg:p-10 max-w-7xl mx-auto w-full">
+        <main className="flex-1 p-4 md:p-8 lg:p-10 max-w-7xl mx-auto w-full">
           {children}
         </main>
       </div>

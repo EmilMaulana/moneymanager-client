@@ -38,6 +38,8 @@ import {
 } from '@/components/ui/popover';
 import { Transaction, TransactionPayload } from '@/types/transaction';
 import { useEffect } from 'react';
+import { useCategories } from '@/modules/categories/hooks/useCategories';
+import { useAccounts } from '@/modules/accounts/hooks/useAccounts';
 
 const formSchema = z.object({
   type: z.enum(['income', 'expense']),
@@ -48,6 +50,8 @@ const formSchema = z.object({
   date: z.date(),
 });
 
+type TransactionFormValues = z.infer<typeof formSchema>;
+
 interface TransactionDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -56,8 +60,6 @@ interface TransactionDialogProps {
   title: string;
 }
 
-type TransactionFormValues = z.infer<typeof formSchema>;
-
 export function TransactionDialog({
   open,
   onOpenChange,
@@ -65,12 +67,15 @@ export function TransactionDialog({
   initialData,
   title,
 }: TransactionDialogProps) {
+  const { categories, fetchCategories } = useCategories();
+  const { accounts, fetchAccounts } = useAccounts();
+
   const form = useForm<TransactionFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       type: 'expense',
-      category_id: 1,
-      account_id: 1,
+      category_id: undefined,
+      account_id: undefined,
       amount: 0,
       description: '',
       date: new Date(),
@@ -78,9 +83,16 @@ export function TransactionDialog({
   });
 
   useEffect(() => {
+    if (open) {
+      fetchCategories();
+      fetchAccounts();
+    }
+  }, [open, fetchCategories, fetchAccounts]);
+
+  useEffect(() => {
     if (initialData) {
       form.reset({
-        type: initialData.type,
+        type: initialData.type as 'income' | 'expense',
         category_id: Number(initialData.category_id),
         account_id: Number(initialData.account_id),
         amount: Number(initialData.amount),
@@ -90,8 +102,8 @@ export function TransactionDialog({
     } else {
       form.reset({
         type: 'expense',
-        category_id: 1,
-        account_id: 1,
+        category_id: undefined,
+        account_id: undefined,
         amount: 0,
         description: '',
         date: new Date(),
@@ -145,14 +157,21 @@ export function TransactionDialog({
                 name="category_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Category ID</FormLabel>
-                    <FormControl>
-                      <Input 
-                        type="number" 
-                        {...field} 
-                        onChange={(e) => field.onChange(Number(e.target.value))} 
-                      />
-                    </FormControl>
+                    <FormLabel>Category</FormLabel>
+                    <Select onValueChange={(val) => field.onChange(Number(val))} value={field.value ? String(field.value) : undefined}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select Category" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {categories.map((category) => (
+                          <SelectItem key={category.id} value={String(category.id)}>
+                            {category.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -162,14 +181,21 @@ export function TransactionDialog({
                 name="account_id"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Account ID</FormLabel>
-                    <FormControl>
-                      <Input 
-                        type="number" 
-                        {...field} 
-                        onChange={(e) => field.onChange(Number(e.target.value))} 
-                      />
-                    </FormControl>
+                    <FormLabel>Account</FormLabel>
+                    <Select onValueChange={(val) => field.onChange(Number(val))} value={field.value ? String(field.value) : undefined}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select Account" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {accounts.map((account) => (
+                          <SelectItem key={account.id} value={String(account.id)}>
+                            {account.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
