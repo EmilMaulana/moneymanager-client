@@ -11,10 +11,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { toast } from 'sonner';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useRouter } from 'next/navigation';
-import { LogOut, Plus, MoreHorizontal, Pencil, Trash2, Loader2, ArrowLeft, Tag } from 'lucide-react';
+import { Plus, MoreHorizontal, Pencil, Trash2, Loader2, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CategoryDialog } from '@/modules/categories/components/CategoryDialog';
 import { useCategories } from '@/modules/categories/hooks/useCategories';
@@ -26,10 +25,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import Link from 'next/link';
+import { DashboardLayout } from '@/components/layout/DashboardLayout';
 
 export default function CategoriesPage() {
-  const { user, clearAuth, isAuthenticated, _hasHydrated } = useAuthStore();
+  const { isAuthenticated, _hasHydrated } = useAuthStore();
   const { categories, loading, fetchCategories, createCategory, updateCategory, deleteCategory } = useCategories();
   const router = useRouter();
 
@@ -45,11 +44,6 @@ export default function CategoriesPage() {
       }
     }
   }, [_hasHydrated, isAuthenticated, router, fetchCategories]);
-
-  const handleLogout = () => {
-    clearAuth();
-    router.push('/login');
-  };
 
   const handleCreateOrUpdate = async (payload: CategoryPayload) => {
     let success = false;
@@ -81,72 +75,38 @@ export default function CategoriesPage() {
   if (!isAuthenticated) return null;
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
-      <header className="bg-white border-b sticky top-0 z-10">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold">$</span>
-              </div>
-              <span className="font-bold text-xl hidden sm:inline-block">MoneyManager</span>
-            </Link>
-          </div>
-          <div className="flex items-center gap-4">
-            <nav className="hidden md:flex items-center gap-6 mr-4">
-              <Link href="/transactions" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">Transactions</Link>
-              <Link href="/categories" className="text-sm font-bold text-primary transition-colors">Categories</Link>
-            </nav>
-            <div className="text-right hidden sm:block">
-              <p className="text-sm font-medium">{user?.name}</p>
-              <p className="text-xs text-muted-foreground">{user?.email}</p>
-            </div>
-            <Button variant="ghost" size="icon" onClick={handleLogout} title="Logout">
-              <LogOut className="h-5 w-5 text-muted-foreground" />
-            </Button>
-          </div>
+    <DashboardLayout>
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Categories</h1>
+          <p className="text-muted-foreground">Manage your income and expense categories.</p>
         </div>
-      </header>
+        <Button 
+          className="bg-primary hover:bg-primary/90"
+          onClick={() => {
+            setSelectedCategory(null);
+            setIsDialogOpen(true);
+          }}
+        >
+          <Plus className="mr-2 h-4 w-4" /> Add Category
+        </Button>
+      </div>
 
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-6">
-          <Button variant="ghost" asChild className="-ml-2 mb-2">
-            <Link href="/transactions">
-              <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
-            </Link>
-          </Button>
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">Categories</h1>
-              <p className="text-muted-foreground">Manage your income and expense categories.</p>
-            </div>
-            <Button 
-              className="bg-primary hover:bg-primary/90"
-              onClick={() => {
-                setSelectedCategory(null);
-                setIsDialogOpen(true);
-              }}
-            >
-              <Plus className="mr-2 h-4 w-4" /> Add Category
-            </Button>
-          </div>
-        </div>
-
-        {/* Categories Grid/Table */}
-        <Card className="shadow-md overflow-hidden">
-          <CardHeader className="bg-white border-b">
-            <CardTitle className="flex items-center gap-2">
-              <Tag className="h-5 w-5 text-primary" />
-              Your Categories
-            </CardTitle>
-            <CardDescription>Organize your transactions with these categories.</CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
-            {loading && categories.length === 0 ? (
-              <div className="py-20 text-center text-muted-foreground animate-pulse">Loading categories...</div>
-            ) : categories.length === 0 ? (
-              <div className="py-20 text-center text-muted-foreground">No categories found.</div>
-            ) : (
+      <Card className="shadow-md overflow-hidden">
+        <CardHeader className="bg-white border-b">
+          <CardTitle className="flex items-center gap-2">
+            <Tag className="h-5 w-5 text-primary" />
+            Your Categories
+          </CardTitle>
+          <CardDescription>Organize your transactions with these categories.</CardDescription>
+        </CardHeader>
+        <CardContent className="p-0">
+          {loading && categories.length === 0 ? (
+            <div className="py-20 text-center text-muted-foreground animate-pulse">Loading categories...</div>
+          ) : categories.length === 0 ? (
+            <div className="py-20 text-center text-muted-foreground">No categories found.</div>
+          ) : (
+            <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow className="bg-gray-50/50">
@@ -213,10 +173,10 @@ export default function CategoriesPage() {
                   ))}
                 </TableBody>
               </Table>
-            )}
-          </CardContent>
-        </Card>
-      </main>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <CategoryDialog 
         open={isDialogOpen}
@@ -225,6 +185,6 @@ export default function CategoriesPage() {
         initialData={selectedCategory}
         title={selectedCategory ? 'Edit Category' : 'Add Category'}
       />
-    </div>
+    </DashboardLayout>
   );
 }
